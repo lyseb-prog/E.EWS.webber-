@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-EWS — Workplace Pulse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0B0A; --card:rgba(22,21,19,.78); --light:#F3EAE0; --beige:#D8C3A5;
+  --gold:#E2C799; --muted:#9C8F7E; --border:rgba(216,195,165,.18);
+  --border-act:rgba(226,199,153,.65);
+  --grad:linear-gradient(135deg,#F0DFC3 0%,#C9AD83 55%,#9A7F59 100%);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--light);
+  font-family:'Manrope',sans-serif;line-height:1.55;overflow-x:hidden;
+  background-image:
+    radial-gradient(circle at 12% 8%,rgba(216,195,165,.13),transparent 38%),
+    radial-gradient(circle at 88% 85%,rgba(180,145,95,.14),transparent 42%),
+    linear-gradient(160deg,#090908 0%,#151310 52%,#0D0C0B 100%);
+  background-attachment:fixed;
+}
+body.menu-open{overflow:hidden}
+a{color:inherit;text-decoration:none}
+.container{width:100%;max-width:1100px;margin:0 auto;padding:0 20px}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:60;background:rgba(11,11,10,.82);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border)}
+.nav-wrap{display:flex;align-items:center;justify-content:space-between;height:70px;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;cursor:pointer}
+.brand-title{font-weight:800;font-size:18px;letter-spacing:.04em}
+.brand-sub{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.header-actions{display:flex;align-items:center;gap:9px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;
+  padding:11px 18px;font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;border:1px solid transparent;transition:.2s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--grad);color:#12100E;box-shadow:0 8px 22px rgba(201,173,131,.22)}
+.btn-outline{background:rgba(216,195,165,.06);border-color:var(--border);color:var(--light)}
+.btn-outline:hover{border-color:var(--border-act)}
+.nav-cta{padding:9px 14px;font-size:12px;white-space:nowrap}
+.menu-btn{width:40px;height:40px;border-radius:11px;border:1px solid var(--border);
+  background:rgba(216,195,165,.06);color:var(--light);font-size:19px;cursor:pointer}
+
+/* OVERLAY + DRAWER */
+.overlay{position:fixed;inset:0;background:rgba(5,5,4,.72);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;visibility:hidden;transition:.28s;z-index:70}
+.overlay.open{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;width:min(330px,86vw);height:100%;
+  background:#11100E;border-left:1px solid var(--border);
+  box-shadow:-20px 0 60px rgba(0,0,0,.55);
+  transform:translateX(100%);transition:transform .3s cubic-bezier(.22,1,.36,1);
+  z-index:80;display:flex;flex-direction:column;padding:20px;overflow-y:auto}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.drawer-title{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.close-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);
+  background:transparent;color:var(--light);font-size:18px;cursor:pointer}
+.drawer nav{display:flex;flex-direction:column;gap:2px;margin-bottom:24px}
+.drawer nav button{background:none;border:none;text-align:left;cursor:pointer;
+  font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;
+  color:var(--light);padding:9px 0;border-bottom:1px solid rgba(216,195,165,.08)}
+.drawer nav button:hover,.drawer nav button.active{color:var(--gold);padding-left:5px}
+.drawer-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.drawer-note{font-size:11px;color:var(--muted);line-height:1.45}
+
+/* VIEWS */
+.view{display:none;animation:fade .22s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* HERO */
+.hero{padding:84px 0 64px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:10px;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--beige);
+  background:rgba(216,195,165,.07);border:1px solid var(--border);
+  padding:6px 13px;border-radius:999px;margin-bottom:20px}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 10px var(--gold)}
+h1{font-family:'Cormorant Garamond',serif;font-weight:600;
+  font-size:clamp(42px,7vw,76px);line-height:.98;margin:0 auto 16px;max-width:800px}
+h1 em{font-style:italic;font-weight:500;color:var(--gold)}
+.hero-text{max-width:500px;margin:0 auto;color:var(--muted);font-size:15px}
+
+/* CONTENT */
+.sec{padding:56px 0;border-top:1px solid rgba(216,195,165,.08)}
+.sec-eyebrow{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:8px}
+h2{font-family:'Cormorant Garamond',serif;font-weight:600;
+  font-size:clamp(28px,3.5vw,42px);line-height:1.08;margin:0 0 14px}
+h2 em{font-style:italic;font-weight:500;color:var(--gold)}
+.cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cards-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:22px 20px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.card-label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:8px}
+.card h3{font-size:17px;margin:0 0 7px}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:22px}
+.step{background:rgba(22,21,19,.62);border:1px solid var(--border);
+  border-radius:16px;padding:16px 14px}
+.step-num{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;
+  color:var(--gold);line-height:1;margin-bottom:8px}
+.step h4{font-size:13px;margin:0 0 5px}
+.step p{font-size:12px;color:var(--muted);margin:0}
+
+.sci{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.sci-card{background:rgba(255,255,255,.025);border:1px solid var(--border);
+  border-radius:16px;padding:16px 14px}
+.sci-card strong{display:block;color:var(--gold);font-size:12px;
+  letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
+.sci-card span{font-size:12.5px;color:var(--muted)}
+
+.disclaimer{margin-top:20px;padding:14px 16px;border-radius:14px;
+  background:rgba(216,195,165,.06);border:1px solid var(--border);
+  font-size:12.5px;color:var(--beige)}
+
+/* REGISTER */
+.reg-box{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;
+  background:var(--card);border:1px solid var(--border);border-radius:24px;
+  padding:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.field-label{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--beige);margin-bottom:7px}
+input[type=text]{width:100%;padding:14px 15px;background:rgba(255,255,255,.035);
+  border:1px solid var(--border);border-radius:14px;color:var(--light);
+  font-family:'Manrope',sans-serif;font-size:16px;font-weight:600;
+  letter-spacing:.06em;outline:none;margin-bottom:12px}
+input[type=text]:focus{border-color:var(--border-act);background:rgba(216,195,165,.07)}
+.reg-result{margin-top:12px;padding:15px;border-radius:14px;
+  border:1px solid var(--border-act);background:rgba(216,195,165,.08);display:none}
+.reg-result.show{display:block}
+.creds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 12px}
+.cred{background:rgba(11,11,10,.65);border:1px solid var(--border);
+  border-radius:10px;padding:9px 11px}
+.cred small{display:block;font-size:9.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.cred strong{font-size:17px;letter-spacing:.06em;color:var(--gold)}
+.reg-note{font-size:11.5px;color:var(--muted)}
+
+/* FAQ */
+details{border-bottom:1px solid var(--border);padding:14px 0}
+summary{cursor:pointer;font-weight:600;color:var(--light);list-style:none;
+  display:flex;justify-content:space-between;gap:14px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--gold);font-size:19px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{margin:9px 0 0;font-size:13.5px;color:var(--muted)}
+
+.back{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;
+  color:var(--muted);cursor:pointer;background:none;border:none;
+  padding:0;margin-bottom:18px;font-family:'Manrope',sans-serif}
+.back:hover{color:var(--gold)}
+
+footer{border-top:1px solid var(--border);padding:28px 0 38px;
+  color:var(--muted);font-size:12px}
+.foot-grid{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.foot-brand{font-weight:700;color:var(--light);letter-spacing:.04em}
+.foot-note{max-width:440px;line-height:1.5}
+
+@media(max-width:960px){
+  .cards-3{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .sci{grid-template-columns:1fr 1fr}
+  .reg-box{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .cards-3,.cards-2,.steps,.sci{grid-template-columns:1fr}
+  .hero{padding:56px 0 44px}
+  .brand-sub{display:none}
+  .nav-cta{padding:8px 11px;font-size:11px}
+  .menu-btn{width:36px;height:36px;font-size:17px}
+  .reg-box{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay"></div>
+
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <span class="drawer-title">Меню</span>
+    <button class="close-btn" id="closeBtn">✕</button>
+  </div>
+  <nav>
+    <button data-view="home" class="active">Главная</button>
+    <button data-view="how">Как работает</button>
+    <button data-view="enterprise">Для предприятий</button>
+    <button data-view="science">Наука</button>
+    <button data-view="privacy">Анонимность</button>
+    <button data-view="register">Регистрация по ключу</button>
+  </nav>
+  <div class="drawer-foot">
+    <button class="btn btn-primary" onclick="showView('register')">У меня есть ключ</button>
+    <a class="btn btn-outline" href="https://t.me/emasy_agent_bot" target="_blank" rel="noopener">Открыть дневник в Telegram</a>
+    <div class="drawer-note">E-EWS · Workplace Pulse — пилотный прототип. Не является медицинской диагностикой.</div>
+  </div>
+</aside>
+
+<header>
+  <div class="container nav-wrap">
+    <div class="brand" onclick="showView('home')">
+      <svg width="40" height="40" viewBox="0 0 240 240" fill="none">
+        <circle cx="120" cy="120" r="98" fill="#0B0B0A"/>
+        <path d="M 39 91 A 86 86 0 1 1 39 149" stroke="#E2C799" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="39" cy="120" r="4.5" fill="#F3EAE0"/>
+        <text x="122" y="130" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="38" fill="#F3EAE0">E</text>
+        <circle cx="122" cy="122" r="2.5" fill="#E2C799"/>
+      </svg>
+      <div>
+        <div class="brand-title">E-EWS</div>
+        <div class="brand-sub">Workplace Pulse</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary nav-cta" onclick="showView('register')">У меня есть ключ</button>
+      <button class="menu-btn" id="openBtn">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ГЛАВНАЯ -->
+  <div id="view-home" class="view active">
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">E-EWS · Workplace Pulse · Pilot</div>
+        <h1>Увидеть риск <em>до выгорания.</em></h1>
+        <p class="hero-text">Пилотный прототип системы раннего предупреждения выгорания.</p>
+      </div>
+    </section>
+    <section class="sec">
+      <div class="container">
+        <div class="disclaimer" style="margin-top:0">
+          <strong>Важно:</strong> E-EWS не является медицинской диагностикой или лечением. Это инструмент скрининга риска и раннего предупреждения. Данные обезличены: HR получает только агрегированные отчёты, без имён и индивидуальных ответов.
+        </div>
+      </div>
+    </section>
+    <section class="sec">
+      <div class="container">
+        <div class="sec-eyebrow">Вопросы</div>
+        <h2>Коротко <em>о важном.</em></h2>
+        <details><summary>Это диагностика выгорания?</summary><p>Нет. E-EWS — инструмент скрининга риска и раннего предупреждения.</p></details>
+        <details><summary>Кто видит мои ответы?</summary><p>Исследователь видит обезличенные данные под ID. HR получает только агрегированные отчёты.</p></details>
+        <details><summary>Можно ли выйти из исследования?</summary><p>Да, в любой момент. Участие добровольное.</p></details>
+        <details><summary>Зачем браслеты и физиология?</summary><p>HRV, сон и пульс — вспомогательный объективный ориентир динамики, а не диагноз.</p></details>
+        <details><summary>Это бесплатно?</summary><p>Пилотное участие для предприятий бесплатно в обмен на обратную связь и обезличенный отчёт.</p></details>
+      </div>
+    </section>
+  </div>
+
+  <!-- КАК РАБОТАЕТ -->
+  <div id="view-how" class="view">
+    <section class="sec" style="border-top:none">
+      <div class="container">
+        <button class="back" onclick="showView('home')">← На главную</button>
+        <div class="sec-eyebrow">Как это работает</div>
+        <h2>Пять шагов от ключа предприятия <em>до мер профилактики.</em></h2>
+        <div class="steps">
+          <div class="step"><div class="step-num">01</div><h4>Ключ предприятия</h4><p>HR получает ключ организации и передаёт сотрудникам.</p></div>
+          <div class="step"><div class="step-num">02</div><h4>ID + PIN</h4><p>Сотрудник вводит ключ на сайте и получает анонимный ID и PIN.</p></div>
+          <div class="step"><div class="step-num">03</div><h4>D-0</h4><p>Нулевая анкета один раз: стаж, соматика, препараты, привычки.</p></div>
+          <div class="step"><div class="step-num">04</div><h4>EMA-дневник</h4><p>30 дней по 40 секунд вечером в Telegram Mini App.</p></div>
+          <div class="step"><div class="step-num">05</div><h4>Core / Forecast</h4><p>Сетевой анализ, ML-прогноз и интервью. HR — только агрегаты.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ДЛЯ ПРЕДПРИЯТИЙ -->
+  <div id="view-enterprise" class="view">
+    <section class="sec" style="border-top:none">
+      <div class="container">
+        <button class="back" onclick="showView('home')">← На главную</button>
+        <div class="sec-eyebrow">Для предприятий</div>
+        <h2>Не сырые ответы сотрудников, <em>а агрегированная картина риска.</em></h2>
+        <div class="cards-2">
+          <div class="card"><div class="card-label">Что получает HR</div><h3>Красные зоны и динамика</h3><p>Где и в какие периоды растёт риск выгорания.</p></div>
+          <div class="card"><div class="card-label">Что получает HR</div><h3>Ядра выгорания</h3><p>Какие симптомы связаны сильнее всего.</p></div>
+          <div class="card"><div class="card-label">Что получает HR</div><h3>Прогноз</h3><p>Оценка вероятности критического риска на ближайшие недели.</p></div>
+          <div class="card"><div class="card-label">Что получает HR</div><h3>Меры профилактики</h3><p>Рекомендации на основе интервью с сотрудниками.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- НАУКА -->
+  <div id="view-science" class="view">
+    <section class="sec" style="border-top:none">
+      <div class="container">
+        <button class="back" onclick="showView('home')">← На главную</button>
+        <div class="sec-eyebrow">Наука и методология</div>
+        <h2>Пилотный прототип, <em>а не «диагноз по браслету».</em></h2>
+        <div class="sci">
+          <div class="sci-card"><strong>EMA</strong><span>Ежедневная оценка состояния в моменте.</span></div>
+          <div class="sci-card"><strong>Network Analysis</strong><span>Поиск «ядер» выгорания как системы симптомов.</span></div>
+          <div class="sci-card"><strong>Machine Learning</strong><span>Прогноз риска на основе первых дней.</span></div>
+          <div class="sci-card"><strong>Физиология</strong><span>HRV, сон и пульс как вспомогательный ориентир.</span></div>
+        </div>
+        <div class="disclaimer"><strong>Важно:</strong> E-EWS не является медицинской диагностикой или лечением.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- АНОНИМНОСТЬ -->
+  <div id="view-privacy" class="view">
+    <section class="sec" style="border-top:none">
+      <div class="container">
+        <button class="back" onclick="showView('home')">← На главную</button>
+        <div class="sec-eyebrow">Анонимность и этика</div>
+        <h2>Анонимность — <em>не функция, а основа дизайна.</em></h2>
+        <div class="cards-3">
+          <div class="card"><div class="card-label">Принцип 01</div><h3>Ключ вместо списка</h3><p>HR не знает, какой ID получил сотрудник.</p></div>
+          <div class="card"><div class="card-label">Принцип 02</div><h3>Никаких имён в базе</h3><p>Только ID, метка предприятия и ответы.</p></div>
+          <div class="card"><div class="card-label">Принцип 03</div><h3>Право выйти</h3><p>Участие добровольное, согласие подписывается до старта.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- РЕГИСТРАЦИЯ -->
+  <div id="view-register" class="view">
+    <section class="sec" style="border-top:none">
+      <div class="container">
+        <button class="back" onclick="showView('home')">← На главную</button>
+        <div class="sec-eyebrow">Регистрация участника</div>
+        <h2>Введите ключ предприятия — <em>получите анонимный ID и PIN.</em></h2>
+        <div class="reg-box">
+          <div>
+            <label class="field-label" for="companyKey">Ключ предприятия</label>
+            <input type="text" id="companyKey" placeholder="Например, 0001XC0" autocomplete="off">
+            <button class="btn btn-primary" style="width:100%" onclick="registerByKey()">Получить ID и PIN</button>
+            <div class="reg-result" id="regResult">
+              <div style="font-size:13px;color:var(--beige)">Ваши анонимные данные для входа:</div>
+              <div class="creds">
+                <div class="cred"><small>ID участника</small><strong id="outId">—</strong></div>
+                <div class="cred"><small>PIN</small><strong id="outPin">—</strong></div>
+              </div>
+              <a class="btn btn-outline" style="width:100%" href="https://t.me/emasy_agent_bot" target="_blank" rel="noopener">Открыть дневник в Telegram</a>
+              <div class="reg-note" id="regNote" style="margin-top:9px"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">Что дальше</div>
+            <h3>Telegram Mini App</h3>
+            <p>После получения ID и PIN откройте бота <strong>@emasy_agent_bot</strong>, нажмите кнопку меню «Дневник» и войдите по ID + PIN. Вход сохраняется.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<footer>
+  <div class="container foot-grid">
+    <div>
+      <div class="foot-brand">E-EWS · Workplace Pulse</div>
+      <div style="margin-top:5px">Пилотный прототип системы раннего предупреждения выгорания</div>
+    </div>
+    <div class="foot-note">Не является медицинской диагностикой. Данные обезличены. Исследовательский проект на стыке профилактической медицины, психологии и Data Science.</div>
+  </div>
+</footer>
+
+<script>
+const drawer=document.getElementById('drawer');
+const overlay=document.getElementById('overlay');
+const openBtn=document.getElementById('openBtn');
+const closeBtn=document.getElementById('closeBtn');
+
+function openMenu(){drawer.classList.add('open');overlay.classList.add('open');document.body.classList.add('menu-open')}
+function closeMenu(){drawer.classList.remove('open');overlay.classList.remove('open');document.body.classList.remove('menu-open')}
+openBtn.onclick=openMenu;
+closeBtn.onclick=closeMenu;
+overlay.onclick=closeMenu;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const el=document.getElementById('view-'+id);
+  if(el)el.classList.add('active');
+  document.querySelectorAll('.drawer nav button').forEach(b=>{
+    b.classList.toggle('active',b.dataset.view===id);
+  });
+  closeMenu();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+document.querySelectorAll('.drawer nav button').forEach(b=>{
+  b.onclick=()=>showView(b.dataset.view);
+});
+
+window.EEWS_REGISTER_ENDPOINT=window.EEWS_REGISTER_ENDPOINT||null;
+
+async function registerByKey(){
+  const key=document.getElementById('companyKey').value.trim().toUpperCase();
+  const res=document.getElementById('regResult');
+  const note=document.getElementById('regNote');
+  const outId=document.getElementById('outId');
+  const outPin=document.getElementById('outPin');
+  if(!key){alert('Введите ключ предприятия');return}
+
+  if(window.EEWS_REGISTER_ENDPOINT){
+    try{
+      const r=await fetch(window.EEWS_REGISTER_ENDPOINT,{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({company_key:key})
+      });
+      const d=await r.json();
+      if(!r.ok||!d.id||!d.pin){
+        note.textContent=d.error||'Ключ не найден или лимит исчерпан.';
+        res.classList.add('show');return;
+      }
+      outId.textContent=d.id;outPin.textContent=d.pin;
+      note.textContent='Сохраните ID и PIN. Повторно они не показываются.';
+      res.classList.add('show');return;
+    }catch(e){
+      note.textContent='Ошибка соединения с сервером регистрации.';
+      res.classList.add('show');return;
+    }
+  }
+
+  outId.textContent='E-7K3M';
+  outPin.textContent='4821';
+  note.textContent='Демо-режим интерфейса. Подключите Supabase Edge Function register для реальных ID и PIN.';
+  res.classList.add('show');
+}
+</script>
+</body>
+</html>
