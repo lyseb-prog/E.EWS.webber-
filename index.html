@@ -400,7 +400,10 @@ document.querySelectorAll('.drawer nav button').forEach(b=>{
   b.onclick=()=>showView(b.dataset.view);
 });
 
-window.EEWS_REGISTER_ENDPOINT=window.EEWS_REGISTER_ENDPOINT||null;
+window.EEWS_REGISTER_ENDPOINT = "htttps://vunvvkahhtxuaepvweon.supabase.com/functions/v1/register";
+window.EEWS_ANON_KEY=
+  'sb_publishable_r3DBVpOl51I7czLdIwUMHw_DBOKkn9L';
+
 
 async function registerByKey(){
   const key=document.getElementById('companyKey').value.trim().toUpperCase();
@@ -413,7 +416,10 @@ async function registerByKey(){
   if(window.EEWS_REGISTER_ENDPOINT){
     try{
       const r=await fetch(window.EEWS_REGISTER_ENDPOINT,{
-        method:'POST',headers:{'Content-Type':'application/json'},
+        method:'POST',headers:{'Content-Type':'application/json', 
+"apikey":window.EWWS_ANON_KEY, 
+"Authorization":"Bearer"+window.EEWS_ANON_KEY},
+
         body:JSON.stringify({company_key:key})
       });
       const d=await r.json();
