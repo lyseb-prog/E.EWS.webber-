@@ -401,8 +401,7 @@ document.querySelectorAll('.drawer nav button').forEach(b=>{
 });
 
 window.EEWS_REGISTER_ENDPOINT = "htttps://vunvvkahhtxuaepvweon.supabase.co/functions/v1/register";
-window.EEWS_ANON_KEY=
-  'sb_publishable_r3DBVpOl51I7czLdIwUMHw_DBOKkn9L';
+window.EEWS_ANON_KEY= 'sb_publishable_r3DBVpOl51I7czLdIwUMHw_DBOKkn9L';
 
 
 async function registerByKey(){
@@ -417,8 +416,7 @@ async function registerByKey(){
     try{
       const r=await fetch(window.EEWS_REGISTER_ENDPOINT,{
         method:'POST',headers:{'Content-Type':'application/json', 
-"apikey":window.EWWS_ANON_KEY, 
-"Authorization":"Bearer " + window.EEWS_ANON_KEY},
+"apikey":window.EWWS_ANON_KEY},
 
         body:JSON.stringify({company_key:key})
       });
