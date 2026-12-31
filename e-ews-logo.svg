@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Тёплый градиент кольца -->
+    <linearGradient id="ringGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F3EAE0"/>
+      <stop offset="50%" stop-color="#E2C799"/>
+      <stop offset="100%" stop-color="#B4915F"/>
+    </linearGradient>
+
+    <!-- Фоновое тёплое свечение -->
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="55%" stop-color="#E2C799" stop-opacity="0"/>
+      <stop offset="74%" stop-color="#E2C799" stop-opacity="0.16"/>
+      <stop offset="90%" stop-color="#B4915F" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0B0B0A" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Мягкое свечение кольца -->
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4.5" result="blur1"/>
+      <feGaussianBlur stdDeviation="11" result="blur2"/>
+      <feMerge>
+        <feMergeNode in="blur2"/>
+        <feMergeNode in="blur1"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="dotGlow" x="-200%" y="-200%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Фон (для Telegram-аватарки и favicon) -->
+  <rect width="512" height="512" fill="#0B0B0A"/>
+  <circle cx="256" cy="256" r="230" fill="url(#bgGlow)"/>
+
+  <!-- Разомкнутое кольцо с разрывом слева -->
+  <path
+    d="M 100 205.3 A 164 164 0 1 1 100 306.7"
+    fill="none"
+    stroke="url(#ringGrad)"
+    stroke-width="5.5"
+    stroke-linecap="round"
+    filter="url(#softGlow)"
+  />
+
+  <!-- Точка-сигнал в разрыве -->
+  <circle cx="94" cy="256" r="4.8" fill="#F3EAE0" filter="url(#dotGlow)"/>
+
+  <!-- Внутренний знак: E - E + пульс-W + S -->
+  <g
+    fill="none"
+    stroke="#F3EAE0"
+    stroke-width="6.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <!-- Первая E -->
+    <path d="M 172 224 H 148 V 288 H 172 M 148 256 H 168"/>
+
+    <!-- Дефис -->
+    <path d="M 184 256 H 200"/>
+
+    <!-- Вторая E -->
+    <path d="M 232 224 H 208 V 288 H 232 M 208 256 H 228"/>
+
+    <!-- Пульс / стилизованная W, переходящая в волну перед S -->
+    <path
+      d="M 234 256
+         H 260
+         L 272 198
+         L 286 286
+         L 298 242
+         Q 306 228 320 232"
+    />
+
+    <!-- S -->
+    <path
+      d="M 362 232
+         C 356 220, 340 218, 330 226
+         C 320 234, 322 246, 334 254
+         C 346 262, 350 274, 342 284
+         C 334 294, 318 292, 312 282"
+    />
+  </g>
+</svg>
