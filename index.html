@@ -414,12 +414,11 @@ async function registerByKey(){
 
   if(window.EEWS_REGISTER_ENDPOINT){
     try{
-      const r=await fetch(window.EEWS_REGISTER_ENDPOINT,{
-        method:'POST',headers:{'Content-Type':'application/json', 
-"apikey":window.EWWS_ANON_KEY},
-
-        body:JSON.stringify({company_key:key})
-      });
+      const r = await fetch(window.EEWS_REGISTER_ENDPOINT, {
+  method: 'POST',
+  headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+  body: JSON.stringify({ company_key: key })
+});
       const d=await r.json();
       if(!r.ok||!d.id||!d.pin){
         note.textContent=d.error||'Ключ не найден или лимит исчерпан.';
