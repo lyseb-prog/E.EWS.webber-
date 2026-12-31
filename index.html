@@ -429,7 +429,7 @@ async function registerByKey(){
       note.textContent='Сохраните ID и PIN. Повторно они не показываются.';
       res.classList.add('show');return;
     }catch(e){
-      note.textContent='Ошибка соединения с сервером регистрации.';
+    note.textContent='Ошибка: ' + (e && e.message ? e.message : String(e));
       res.classList.add('show');return;
     }
   }
