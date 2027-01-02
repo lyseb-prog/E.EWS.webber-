@@ -340,7 +340,7 @@ footer{border-top:1px solid var(--border);padding:28px 0 38px;
           <div>
             <label class="field-label" for="companyKey">Ключ предприятия</label>
             <input type="text" id="companyKey" placeholder="Например, 0001XC0" autocomplete="off">
-            <button class="btn btn-primary" style="width:100%" onclick="registerByKey()">Получить ID и PIN</button>
+            <button class="btn btn-primary" id="getCredsBtn" style="width:100%" onclick="registerByKey()">Получить ID и PIN</button>
             <div class="reg-result" id="regResult">
               <div style="font-size:13px;color:var(--beige)">Ваши анонимные данные для входа:</div>
               <div class="creds">
