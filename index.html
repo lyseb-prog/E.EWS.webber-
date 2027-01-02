@@ -404,34 +404,89 @@ window.EEWS_REGISTER_ENDPOINT = "https://eews-proxy.sofia-oleshkevich2006.worker
 window.EEWS_ANON_KEY= 'sb_publishable_r3DBVpOl51I7czLdIwUMHw_DBOKkn9L';
 
 
-async function registerByKey(){
-  const key=document.getElementById('companyKey').value.trim().toUpperCase();
-  const res=document.getElementById('regResult');
-  const note=document.getElementById('regNote');
-  const outId=document.getElementById('outId');
-  const outPin=document.getElementById('outPin');
-  if(!key){alert('Введите ключ предприятия');return}
+let isRegistering = false;
 
-  if(window.EEWS_REGISTER_ENDPOINT){
-    try{
-      const r = await fetch(window.EEWS_REGISTER_ENDPOINT, {
-  method: 'POST',
-  headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-  body: JSON.stringify({ company_key: key })
-});
-      const d=await r.json();
-      if(!r.ok||!d.id||!d.pin){
-        note.textContent=d.error||'Ключ не найден или лимит исчерпан.';
-        res.classList.add('show');return;
-      }
-      outId.textContent=d.id;outPin.textContent=d.pin;
-      note.textContent='Сохраните ID и PIN. Повторно они не показываются.';
-      res.classList.add('show');return;
-    }catch(e){
-    note.textContent='Ошибка: ' + (e && e.message ? e.message : String(e));
-      res.classList.add('show');return;
-    }
+async function registerByKey() {
+  if (isRegistering) return;
+
+  const keyInput = document.getElementById("companyKey");
+  const btn = document.getElementById("getCredsBtn");
+  const note = document.getElementById("regNote");
+  const result = document.getElementById("regResult");
+  const outId = document.getElementById("outId");
+  const outPin = document.getElementById("outPin");
+
+  const key = keyInput.value.trim().toUpperCase();
+
+  if (!key) {
+    alert("Введите ключ предприятия");
+    return;
   }
+
+  // 1. Уже получали пару по этому ключу — показать и блок повтора
+  const saved = getSavedCreds(key);
+  if (saved && saved.id && saved.pin) {
+    outId.textContent = saved.id;
+    outPin.textContent = saved.pin;
+    note.textContent = "Вы уже получали ID и PIN на этом устройстве. Повторная выдача недоступна.";
+    result.classList.add("show");
+
+    keyInput.disabled = true;
+    btn.disabled = true;
+    return;
+  }
+
+  // 2. Блок на время запроса, чтобы не было двойных нажатий
+  isRegistering = true;
+  btn.disabled = true;
+  keyInput.disabled = true;
+  btn.textContent = "Получение…";
+
+  try {
+    const r = await fetch(window.EEWS_REGISTER_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify({ company_key: key })
+    });
+
+    const d = await r.json();
+
+    if (!r.ok || !d.id || !d.pin) {
+      note.textContent = d.error || "Ключ не найден или лимит исчерпан.";
+      result.classList.add("show");
+
+      // При ошибке разрешаем попробовать снова
+      keyInput.disabled = false;
+      btn.disabled = false;
+      btn.textContent = "Получить ID и PIN";
+      isRegistering = false;
+      return;
+    }
+
+    // 3. Успех: сохр, показ и оставляем заблокированным
+    localStorage.setItem(
+      "eews_creds_" + key,
+      JSON.stringify({ id: d.id, pin: d.pin, created_at: new Date().toISOString() })
+    );
+
+    outId.textContent = d.id;
+    outPin.textContent = d.pin;
+    note.textContent = "Сохраните ID и PIN. Повторно они не показываются.";
+    result.classList.add("show");
+
+    btn.textContent = "ID и PIN получены";
+    // keyInput и btn остаются disabled
+  } catch (e) {
+    note.textContent = "Ошибка: " + (e && e.message ? e.message : String(e));
+    result.classList.add("show");
+
+    keyInput.disabled = false;
+    btn.disabled = false;
+    btn.textContent = "Получить ID и PIN";
+  } finally {
+    isRegistering = false;
+  }
+}
 
   
   
