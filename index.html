@@ -384,15 +384,17 @@ function openMenu() {
   overlay.classList.add("open");
   document.body.classList.add("menu-open");
 }
+
 function closeMenu() {
   drawer.classList.remove("open");
   overlay.classList.remove("open");
   document.body.classList.remove("menu-open");
 }
 
-openBtn.onclick = openMenu;
-closeBtn.onclick = closeMenu;
-overlay.onclick = closeMenu;
+if (openBtn) openBtn.onclick = openMenu;
+if (closeBtn) closeBtn.onclick = closeMenu;
+if (overlay) overlay.onclick = closeMenu;
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeMenu();
 });
@@ -401,9 +403,11 @@ function showView(id) {
   document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
   const el = document.getElementById("view-" + id);
   if (el) el.classList.add("active");
+
   document.querySelectorAll(".drawer nav button").forEach((b) => {
     b.classList.toggle("active", b.dataset.view === id);
   });
+
   closeMenu();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -413,6 +417,7 @@ document.querySelectorAll(".drawer nav button").forEach((b) => {
 });
 
 window.EEWS_REGISTER_ENDPOINT = "https://eews-proxy.sofia-oleshkevich2006.workers.dev/functions/v1/register";
+window.EEWS_VERIFY_ENDPOINT = "https://eews-proxy.sofia-oleshkevich2006.workers.dev/functions/v1/verify";
 window.EEWS_ANON_KEY = "sb_publishable_r3DBVpOl51I7czLdIwUMHw_DBOKkn9L";
 
 function getSavedCreds(key) {
@@ -451,6 +456,7 @@ async function registerByKey() {
   const outPin = document.getElementById("outPin");
 
   if (!keyInput) return;
+
   const key = keyInput.value.trim().toUpperCase();
 
   if (!key) {
@@ -459,18 +465,44 @@ async function registerByKey() {
   }
 
   const saved = getSavedCreds(key);
+
   if (saved && saved.id && saved.pin) {
-    outId.textContent = saved.id;
-    outPin.textContent = saved.pin;
-    note.textContent = "Вы уже получали ID и PIN на этом устройстве. Повторная выдача недоступна.";
-    res.classList.add("show");
-    keyInput.disabled = true;
-    if (btn) btn.disabled = true;
-    return;
+    try {
+      const vr = await fetch(window.EEWS_VERIFY_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify({ id: saved.id, pin: saved.pin })
+      });
+
+      const vd = await vr.json();
+
+      if (vd && vd.ok) {
+        outId.textContent = saved.id;
+        outPin.textContent = saved.pin;
+        note.textContent =
+          "Вы уже получали ID и PIN на этом устройстве. Повторная выдача недоступна.";
+        res.classList.add("show");
+        keyInput.disabled = true;
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "ID и PIN получены";
+        }
+        return;
+      }
+
+      localStorage.removeItem("eews_creds_" + key);
+    } catch (e) {
+      note.textContent =
+        "Не удалось проверить сохранённую пару: " +
+        (e && e.message ? e.message : String(e));
+      res.classList.add("show");
+      return;
+    }
   }
 
   isRegistering = true;
   keyInput.disabled = true;
+
   if (btn) {
     btn.disabled = true;
     btn.textContent = "Получение…";
@@ -488,18 +520,23 @@ async function registerByKey() {
     if (!r.ok || !d.id || !d.pin) {
       note.textContent = d.error || "Ключ не найден или лимит исчерпан.";
       res.classList.add("show");
+
       keyInput.disabled = false;
       if (btn) {
         btn.disabled = false;
         btn.textContent = "Получить ID и PIN";
       }
-      isRegistering = false;
+
       return;
     }
 
     localStorage.setItem(
       "eews_creds_" + key,
-      JSON.stringify({ id: d.id, pin: d.pin, created_at: new Date().toISOString() })
+      JSON.stringify({
+        id: d.id,
+        pin: d.pin,
+        created_at: new Date().toISOString()
+      })
     );
 
     outId.textContent = d.id;
@@ -509,8 +546,10 @@ async function registerByKey() {
 
     if (btn) btn.textContent = "ID и PIN получены";
   } catch (e) {
-    note.textContent = "Ошибка: " + (e && e.message ? e.message : String(e));
+    note.textContent =
+      "Ошибка: " + (e && e.message ? e.message : String(e));
     res.classList.add("show");
+
     keyInput.disabled = false;
     if (btn) {
       btn.disabled = false;
